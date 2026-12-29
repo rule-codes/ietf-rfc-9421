@@ -6,12 +6,24 @@ RFC 9421: HTTP Message Signatures.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-9421", branch: "main")`
 - `.product(name: "IETF RFC 9421", package: "ietf-rfc-9421")`
+
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -24,6 +36,25 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
+
+## Interface
+
+### IETF_RFC_9421
+
+- `IETF.RFC.9421` (enum)
+- `IETF.RFC.9421.Algorithm` (struct)
+- `IETF.RFC.9421.Base` (struct)
+- `IETF.RFC.9421.Component` (struct)
+- `IETF.RFC.9421.Component.Defect` (enum)
+- `IETF.RFC.9421.Context` (struct)
+- `IETF.RFC.9421.Context.Structure` (enum)
+- `IETF.RFC.9421.Error` (enum)
+- `IETF.RFC.9421.Parameters` (struct)
+- `IETF.RFC.9421.Requirements` (struct)
+- `IETF.RFC.9421.Signature` (struct)
+- `IETF.RFC.9421.Signatures` (struct)
+- `IETF.RFC.9421.Signer` (struct)
+- `IETF.RFC.9421.Verifier` (struct)
 
 ## Left out
 
