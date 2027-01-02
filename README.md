@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Only this package's own tests cover it: no public test program and no public test data does.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-9421", branch: "main")`
@@ -58,6 +60,10 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Left out
 
-- `Accept-Signature` (section 5): the field with which one side asks the other for a signature. No package of rule.codes asks for one yet.
-- Signing with `ecdsa-p384-sha384`: `nist-fips-186` has no private key of P-384. Such a signature is verified, and a key held elsewhere signs through `Signer(.ecdsaP384SHA384) { base in … }`.
+- Section 5: not done yet, [rule-codes/Issues#465](https://github.com/rule-codes/Issues/issues/465)
+- Signing with `ecdsa-p384-sha384`: not done yet, [rule-codes/Issues#466](https://github.com/rule-codes/Issues/issues/466)
 - The names of JSON Web Signature algorithms (section 3.3.7): the RFC gives them no `alg` value. A signer or a verifier with no algorithm name carries them.
+
+## Notice
+
+The notices of third-party material are in [NOTICE.md](NOTICE.md).
