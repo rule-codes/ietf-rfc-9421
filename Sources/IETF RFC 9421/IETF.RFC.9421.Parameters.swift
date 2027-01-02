@@ -13,11 +13,7 @@ extension IETF.RFC.`9421` {
             _ components: [Component],
             metadata: IETF.RFC.`9651`.Parameters
         ) throws(Error) {
-            var covered: Set<Component> = []
-            for component in components {
-                guard component.name != Self.name else { throw .component(component, .unknown) }
-                guard covered.insert(component).inserted else { throw .repeated(component) }
-            }
+            try Self.check(components)
             for (key, value) in metadata {
                 switch (key, value) {
                 case (.created, .integer), (.expires, .integer): continue
@@ -35,6 +31,14 @@ extension IETF.RFC.`9421` {
 extension IETF.RFC.`9421`.Parameters {
 
     static let name = "@signature-params"
+
+    static func check(_ components: [IETF.RFC.`9421`.Component]) throws(IETF.RFC.`9421`.Error) {
+        var covered: Set<IETF.RFC.`9421`.Component> = []
+        for component in components {
+            guard component.name != name else { throw .component(component, .unknown) }
+            guard covered.insert(component).inserted else { throw .repeated(component) }
+        }
+    }
 
     public init(
         _ components: [IETF.RFC.`9421`.Component],
@@ -62,7 +66,7 @@ extension IETF.RFC.`9421`.Parameters {
         try self.init(components, metadata: list.parameters)
     }
 
-    private static func integer(
+    static func integer(
         _ instant: Time.Instant?,
         for key: IETF.RFC.`9651`.Key
     ) throws(IETF.RFC.`9421`.Error) -> IETF.RFC.`9651`.BareItem? {
@@ -74,7 +78,7 @@ extension IETF.RFC.`9421`.Parameters {
         }
     }
 
-    private static func string(
+    static func string(
         _ text: String?,
         for key: IETF.RFC.`9651`.Key
     ) throws(IETF.RFC.`9421`.Error) -> IETF.RFC.`9651`.BareItem? {
@@ -93,22 +97,47 @@ extension IETF.RFC.`9421`.Parameters {
 
     public var expires: Time.Instant? { instant(.expires) }
 
-    public var nonce: String? { string(.nonce) }
+    public var nonce: String? { Self.text(of: .nonce, in: metadata) }
 
-    public var algorithm: IETF.RFC.`9421`.Algorithm? { string(.alg).map(IETF.RFC.`9421`.Algorithm.init(rawValue:)) }
+    public var algorithm: IETF.RFC.`9421`.Algorithm? {
+        Self.text(of: .alg, in: metadata).map(IETF.RFC.`9421`.Algorithm.init(rawValue:))
+    }
 
-    public var keyid: String? { string(.keyid) }
+    public var keyid: String? { Self.text(of: .keyid, in: metadata) }
 
-    public var tag: String? { string(.tag) }
+    public var tag: String? { Self.text(of: .tag, in: metadata) }
 
     private func instant(_ key: IETF.RFC.`9651`.Key) -> Time.Instant? {
         guard case .integer(let seconds) = metadata[key] else { return nil }
         return Time.Instant(secondsSinceUnixEpoch: seconds.value)
     }
 
-    private func string(_ key: IETF.RFC.`9651`.Key) -> String? {
+    static func text(of key: IETF.RFC.`9651`.Key, in metadata: IETF.RFC.`9651`.Parameters) -> String? {
         guard case .string(let string) = metadata[key] else { return nil }
         return string.text
+    }
+}
+
+extension IETF.RFC.`9421`.Parameters {
+
+    public init(
+        fulfilling request: IETF.RFC.`9421`.Signature.Request,
+        created: Time.Instant? = nil,
+        expires: Time.Instant? = nil,
+        algorithm: IETF.RFC.`9421`.Algorithm? = nil,
+        keyid: String? = nil
+    ) throws(IETF.RFC.`9421`.Error) {
+        var metadata = request.metadata
+        for (key, instant) in [(IETF.RFC.`9651`.Key.created, created), (.expires, expires)] {
+            guard instant != nil || metadata[key] == nil else { throw .metadata(key) }
+            metadata[key] = try Self.integer(instant, for: key)
+        }
+        for (key, text) in [(IETF.RFC.`9651`.Key.alg, algorithm?.description), (.keyid, keyid)] {
+            guard let item = try Self.string(text, for: key) else { continue }
+            if let asked = metadata[key], asked != item { throw .metadata(key) }
+            metadata[key] = item
+        }
+        try self.init(request.components, metadata: metadata)
     }
 }
 

@@ -15,4 +15,15 @@ extension IETF.RFC.`9110`.Message.Headers {
         append(.init(name: .signatureInput, value: input))
         append(.init(name: .signature, value: value))
     }
+
+    public mutating func append(
+        _ request: IETF.RFC.`9421`.Signature.Request,
+        label: IETF.RFC.`9651`.Key
+    ) throws(IETF.RFC.`9421`.Error) {
+        guard try IETF.RFC.`9421`.Signature.Requests(self)[label] == nil else { throw .label(label) }
+        var requests = IETF.RFC.`9421`.Signature.Requests()
+        try requests.insert(request, label: label)
+        guard let value = requests.value else { return }
+        append(.init(name: .acceptSignature, value: value))
+    }
 }

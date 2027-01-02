@@ -43,6 +43,12 @@ extension IETF.RFC.`9421`.Signer {
         }
     }
 
+    public init(_ key: NIST.FIPS.`186`.ECDSA.P384.PrivateKey) {
+        self.init(.ecdsaP384SHA384) { base in
+            key.signature(for: base.map(\.bitPattern)).rawRepresentation.map(Byte.init(bitPattern:))
+        }
+    }
+
     public init(
         _ algorithm: IETF.RFC.`9421`.Algorithm,
         key: IETF.RFC.`8017`.PrivateKey

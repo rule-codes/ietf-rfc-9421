@@ -67,6 +67,16 @@ import Time
     }
 
     @Test
+    func `a P-384 private key signs with ecdsa-p384-sha384, and its public key verifies`() throws {
+        let key = try NIST.FIPS.`186`.ECDSA.P384.PrivateKey(rawRepresentation: [UInt8](repeating: 0x42, count: 48))
+        let context = try IETF.RFC.`9421`.Context(Example.request(Example.request))
+        let parameters = try IETF.RFC.`9421`.Parameters([.method], created: Self.now, algorithm: .ecdsaP384SHA384)
+        let signature = try IETF.RFC.`9421`.Signature(parameters, by: .init(key), of: context)
+        #expect(signature.bytes.count == 96)
+        try signature.verify(context, by: .init(key.publicKey), at: Self.now)
+    }
+
+    @Test
     func `the algorithm that a signature names must be that of the key`() throws {
         let context = try IETF.RFC.`9421`.Context(Example.request(Example.request))
         let parameters = try IETF.RFC.`9421`.Parameters([.method], created: nil, algorithm: .hmacSHA256)

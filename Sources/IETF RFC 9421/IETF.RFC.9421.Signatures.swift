@@ -39,7 +39,7 @@ extension IETF.RFC.`9421`.Signatures {
         try self.init(input: headers[.signatureInput], signature: headers[.signature])
     }
 
-    private static func members(
+    static func members(
         _ lines: [IETF.RFC.`9110`.Field.Value],
         of name: IETF.RFC.`9110`.Field.Name
     ) throws(IETF.RFC.`9421`.Error) -> IETF.RFC.`9651`.Dictionary {
